@@ -1,0 +1,86 @@
+/* ============================================================
+   RCalendar — colors.css
+   Tokens de diseño en MODO OSCURO:
+     - Fondo: Azul Oscuro Profundo (Navy / Midnight Blue)
+     - Secundario y Botones: Azul Claro / Cielo (Sky Blue)
+   ============================================================ */
+
+/* ── Nivel 1: Paleta Primitiva ── */
+:root {
+    /* Azules claros / cielo (Acentos y Botones) */
+    --azul-cielo:                #38bdf8;
+    --azul-cielo-hover:          #0ea5e9;
+    --azul-cielo-claro:          #7dd3fc;
+    --azul-cielo-suave:          rgba(56, 189, 248, 0.18);
+    --azul-cielo-brillo:         rgba(56, 189, 248, 0.35);
+
+    /* Azules oscuros (Fondos y Superficies) */
+    --azul-oscuro-top:           #0b192e;
+    --azul-oscuro-centro:        #102a45;
+    --azul-oscuro-bottom:        #08111f;
+    --azul-oscuro-card:          rgba(16, 42, 69, 0.55);
+
+    /* Compatibilidad con variables semánticas previas */
+    --crimson-violet:           #7dd3fc;
+    --crimson-violet-dark:      #0b192e;
+    --clouded-periwinkle:       #38bdf8;
+    --clouded-periwinkle-dark:  #102a45;
+    --apricot-silk:             #bae6fd;
+    --apricot-silk-dark:        #08111f;
+
+    --marfil:                   #f0f9ff;
+    --marfil-claro:             #ffffff;
+    --carmesi:                  #ef4444;
+    --carmesi-oscuro:           #dc2626;
+    --verde-status:             #10b981;
+
+    --sombra-texto-dia:         0 1px 3px rgba(0, 0, 0, 0.45);
+    --sombra-texto-noche:       0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* ── Nivel 2: Alias Semánticos (MODO AZUL OSCURO & AZUL CIELO) ── */
+:root {
+    /* Fondo degradado azul oscuro elegante */
+    --color-fondo:              linear-gradient(180deg, #0b192e 0%, #102a45 50%, #08111f 100%);
+    --color-overlay-top:        rgba(11, 25, 46, 0.65);
+    --color-overlay-bottom:     rgba(8, 17, 31, 0.65);
+
+    --color-texto:              #ffffff;
+    --color-texto-secundario:   rgba(240, 249, 255, 0.82);
+    --color-texto-sobre-claro:  #08111f;
+
+    /* Acentos secundarios y Botones interactivos (Azul cielo) */
+    --color-acento:             var(--azul-cielo-claro);
+    --color-acento-hover:       #bae6fd;
+    --color-acento-suave:       var(--azul-cielo-suave);
+
+    --color-acento-2:           var(--azul-cielo);
+    --color-acento-2-hover:     var(--azul-cielo-hover);
+
+    --color-alerta:             var(--carmesi);
+    --color-alerta-hover:       var(--carmesi-oscuro);
+    --color-alerta-texto:       #ffffff;
+
+    /* Burbujas y tarjetas transparentes Glassmorphism */
+    --color-card-fondo:         transparent;
+    --color-card-borde:         transparent;
+    --color-burbuja-fondo:      transparent;
+    --color-burbuja-borde:      transparent;
+
+    --color-input-fondo:        rgba(255, 255, 255, 0.08);
+    --color-input-borde:        rgba(56, 189, 248, 0.25);
+    --color-input-placeholder:  rgba(240, 249, 255, 0.45);
+    --color-separador:          rgba(255, 255, 255, 0.12);
+    --sombra-texto:             var(--sombra-texto-noche);
+}
+
+/* ── Nivel 3: Formas y Sombras ── */
+:root {
+    --radio-card:       20px;
+    --radio-boton:      14px;
+    --radio-input:      12px;
+    --radio-burbuja:    26px;
+    --sombra-card:      0 8px 32px rgba(0, 0, 0, 0.40);
+    --sombra-burbuja:   none;
+    --sombra-boton:     0 4px 16px rgba(11, 25, 46, 0.40);
+}

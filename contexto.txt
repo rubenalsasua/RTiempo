@@ -1,0 +1,5 @@
+Quiero hacer una app pwa sencilla en flask y ejecutarla en una raspberry pi 3b+.
+Es una app del tiempo que usará mi madre desde su movil cuando esté en casa conectada al mismo wifi que la raspberry.
+La idea es ver el tiempo actual y la predicción de la próxima semana (lo máximo que se pueda) en Vitoria-Gasteiz-Ariznavarra (Álava, España) con los datos de una api gratuita.
+He copiado archivos y carpetas de otros proyectos que pueden servir para este, quiero mantener el estilo ios y el fondo que irá cambiando según el tiempo actual.
+He añadido en la carpeta img los iconos que quiero usar para representar el tiempo

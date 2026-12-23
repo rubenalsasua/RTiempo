@@ -1,0 +1,88 @@
+/* ============================================================
+   RClock Manager — cards.css
+   Definicion unica de todos los tipos de tarjeta (Replica exacta de RTeam).
+
+   Jerarquia:
+     .card / .rteam-card  →  apariencia base (fondo, borde, radio, sombra)
+     .list-card           →  añade comportamiento de enlace clicable
+     .card-header         →  cabecera de card Bootstrap (sobreescrita)
+     .card-body           →  cuerpo de card Bootstrap (sobreescrita)
+   ============================================================ */
+
+/* ── Base visual (Bootstrap .card + clase propia .rteam-card) ── */
+.card,
+.rteam-card,
+.glass-card {
+    background: transparent !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid transparent !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+    color: var(--color-texto);
+    overflow: hidden;
+    border-radius: var(--radio-card) !important;
+    margin-bottom: 1.15rem;
+}
+
+/* Cabecera */
+.card-header {
+    background-color: transparent !important;
+    color: var(--color-texto) !important;
+    border-bottom: 1px solid var(--color-card-borde) !important;
+    font-weight: 600;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--color-texto);
+    margin: 0;
+}
+
+.card-title i,
+.card-title svg {
+    color: var(--color-acento-2);
+    font-size: 1.05rem;
+}
+
+.card-subtitle {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-texto-secundario);
+}
+
+/* Cuerpo */
+.card-body {
+    background-color: transparent !important;
+    color: var(--color-texto) !important;
+    padding: 18px;
+}
+
+/* ── Tarjeta clicable (listas de elementos navegables) ── */
+.list-card {
+    display: block;
+    text-decoration: none;
+    color: var(--color-texto);
+    margin-bottom: 0.75rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.list-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-burbuja);
+    color: var(--color-texto);
+    text-decoration: none;
+}
+
+/* Estado cancelado/deshabilitado para list-card */
+.list-card.cancelado {
+    opacity: 0.6;
+    border-color: rgba(255, 68, 0, 0.25) !important;
+}

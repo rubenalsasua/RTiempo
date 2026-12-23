@@ -1,0 +1,134 @@
+/* ============================================================
+   RClock Manager — forms.css
+   Contenedores de formulario, sliders e interruptores (Estilo RTeam)
+   ============================================================ */
+
+/* ── Formulario de Notas ── */
+.note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.note-buttons-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+}
+
+/* ── Control de Slider de Brillo ── */
+.brightness-control-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.brightness-val-text {
+    font-weight: 800;
+    color: var(--color-acento-2);
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Slider Input con diseño personalizado y táctil */
+.slider-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 6px;
+    background: var(--color-input-fondo);
+    outline: none;
+    border: 1px solid var(--color-card-borde);
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+.slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-acento-2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 10px color-mix(in srgb, var(--color-acento-2) 50%, transparent);
+    border: 2px solid var(--marfil);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.slider-input::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.slider-input::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-acento-2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    border: 2px solid var(--marfil);
+    cursor: pointer;
+}
+
+/* ── Interruptores Switch iOS ── */
+.form-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.rteam-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 30px;
+}
+
+.rteam-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.rteam-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: var(--color-input-fondo);
+    border: 1px solid var(--color-card-borde);
+    transition: .3s;
+    border-radius: 34px;
+}
+
+.rteam-switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--marfil);
+    transition: .3s;
+    border-radius: 50%;
+}
+
+.rteam-switch input:checked + .rteam-switch-slider {
+    background-color: var(--color-acento-2);
+    border-color: var(--color-acento-2);
+}
+
+.rteam-switch input:checked + .rteam-switch-slider:before {
+    transform: translateX(22px);
+    background-color: #ffffff;
+}

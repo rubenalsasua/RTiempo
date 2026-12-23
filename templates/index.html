@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0284c7" id="meta-theme-color">
+  <title>RTiempo · Vitoria-Gasteiz</title>
+
+  <!-- Metadatos PWA y Apple iOS -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RTiempo">
+  <link rel="icon" href="/static/img/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/img/icon-192.png">
+
+  <!-- Bootstrap 5 & FontAwesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Estilos modulares heredados de RClock + estilos propios RTiempo -->
+  <link rel="stylesheet" href="/static/css/colors.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/base.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/cards.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/nav.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/utils.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/rtiempo.css?v=1.0">
+</head>
+
+<body class="{{ 'is-day' if initial_weather.is_day else 'is-night' }} theme-{{ initial_weather.condition }}">
+
+  <!-- Canvas Meteorológico de Fondo en Tiempo Real (heredado de RClock) -->
+  <canvas id="weather-canvas"></canvas>
+
+  <!-- ── Barra Superior Flotante (Estilo burbujas RClock / iOS) ──────────── -->
+  <div class="top-bubbles-container">
+    <!-- Izquierda: Estado y hora de última actualización -->
+    <div class="top-bubble top-bubble-left" id="status-badge" title="Última actualización">
+      <span class="status-dot {{ '' if initial_weather.offline else 'connected' }}" id="status-dot"></span>
+      <span class="status-time-text" id="updated-time">{{ initial_weather.updated_at }}</span>
+    </div>
+
+    <!-- Centro: Título de la app -->
+    <div class="top-bubble top-bubble-center">
+      <span class="app-brand-title">RTiempo</span>
+    </div>
+
+    <!-- Derecha: Botón para actualizar manualmente -->
+    <button type="button" class="top-bubble top-bubble-right refresh-bubble-btn" id="btn-refresh" aria-label="Actualizar el tiempo" title="Actualizar el tiempo">
+      <i class="fa-solid fa-rotate-right" id="refresh-icon"></i>
+    </button>
+  </div>
+
+  <!-- Espaciador compensatorio para notch / burbujas superiores -->
+  <div class="top-spacer"></div>
+
+  <!-- ── Contenido Principal ─────────────────────────────────────────────── -->
+  <div class="container-fluid px-3 pb-4 rtiempo-main" data-main-content>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PESTAÑA 1: HOY (Tiempo actual, próximas horas y detalles)
+         ═══════════════════════════════════════════════════════════════ -->
+    <main class="tab-pane active" id="pane-hoy">
+
+      <!-- Hero: Tiempo Actual -->
+      <section class="hero-weather" aria-label="Tiempo actual">
+        <div class="hero-location">
+          <i class="fa-solid fa-location-dot"></i>
+          <span id="hero-city">{{ initial_weather.city_name }}</span>
+        </div>
+
+        <div class="hero-main-row">
+          <img
+            src="/static/img/weather_icons/{{ initial_weather.icon }}"
+            alt="{{ initial_weather.description }}"
+            class="hero-weather-icon"
+            id="hero-icon"
+          >
+          <div class="hero-temp">
+            <span id="hero-temp-val">{{ initial_weather.temp | round | int }}</span><span class="hero-degree">°</span>
+          </div>
+        </div>
+
+        <div class="hero-desc" id="hero-desc">{{ initial_weather.description }}</div>
+
+        <div class="hero-minmax">
+          <span><i class="fa-solid fa-arrow-up"></i> Máx <strong id="hero-max">{{ initial_weather.temp_max | round | int }}°</strong></span>
+          <span class="hero-sep">·</span>
+          <span><i class="fa-solid fa-arrow-down"></i> Mín <strong id="hero-min">{{ initial_weather.temp_min | round | int }}°</strong></span>
+        </div>
+
+        <button type="button" class="hero-advice-pill" id="hero-advice" title="Pulsa para ver otro consejo">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span id="hero-advice-text">{{ initial_weather.advice }}</span>
+        </button>
+      </section>
+
+      <!-- Ranita fija centrada encima de «Próximas horas» -->
+      <div class="frog-perch" aria-hidden="true">
+        <img
+          src="/static/img/frog/ranita.png"
+          alt=""
+          class="frog-mascot"
+        >
+      </div>
+
+      <!-- Tarjeta: Próximas 24 horas -->
+      <section class="rteam-card hourly-card-with-frog">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-regular fa-clock"></i>
+            <span>Próximas horas</span>
+          </div>
+          <span class="card-subtitle">24 h</span>
+        </div>
+        <div class="card-body hourly-card-body">
+          <div class="hourly-strip" id="hourly-strip">
+            <!-- Rellenado dinámicamente desde rtiempo.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Cuadrícula de Detalles de Hoy -->
+      <section class="details-grid" aria-label="Detalles meteorológicos de hoy">
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-temperature-half"></i> Sensación</div>
+          <div class="detail-value" id="detail-apparent">{{ initial_weather.apparent_temp | round | int }}°C</div>
+        </div>
+
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-umbrella"></i> Lluvia hoy</div>
+          <div class="detail-value" id="detail-pop">{{ initial_weather.precipitation_prob }}%</div>
+        </div>
+
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-droplet"></i> Humedad</div>
+          <div class="detail-value" id="detail-humidity">{{ initial_weather.humidity }}%</div>
+        </div>
+
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-wind"></i> Viento</div>
+          <div class="detail-value" id="detail-wind">{{ initial_weather.wind_speed | round | int }} <small>km/h {{ initial_weather.wind_direction }}</small></div>
+        </div>
+
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-sun"></i> Amanecer</div>
+          <div class="detail-value" id="detail-sunrise">{{ initial_weather.sunrise }}</div>
+        </div>
+
+        <div class="glass-card detail-tile">
+          <div class="detail-label"><i class="fa-solid fa-moon"></i> Atardecer</div>
+          <div class="detail-value" id="detail-sunset">{{ initial_weather.sunset }}</div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        Datos de Open-Meteo · Vitoria-Gasteiz
+      </footer>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PESTAÑA 2: PRÓXIMOS DÍAS (Previsión de 14 días estilo iOS)
+         ═══════════════════════════════════════════════════════════════ -->
+    <main class="tab-pane" id="pane-semana">
+
+      <section class="rteam-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-regular fa-calendar-days"></i>
+            <span>Próximos días</span>
+          </div>
+          <span class="card-subtitle" id="forecast-days-count">14 días</span>
+        </div>
+
+        <div class="card-body daily-card-body">
+          <p class="daily-hint">Pulsa un día para ver más detalles</p>
+          <div class="daily-list" id="daily-list">
+            <!-- Rellenado dinámicamente desde rtiempo.js -->
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        Previsión automática cada 15 min · Open-Meteo
+      </footer>
+
+    </main>
+
+    <!-- Toast flotante -->
+    <div class="toast-msg" id="toast-msg" role="status" aria-live="polite">Actualizado</div>
+
+  </div>
+
+  <!-- ── Navegación Inferior: Apple Liquid Glass Tab Bar (RClock) ────────── -->
+  <div class="bottom-nav-container">
+    <nav class="bottom-nav" id="liquid-glass-nav" aria-label="Navegación principal">
+      <div class="nav-item-container">
+        <button type="button" class="nav-item-link active" data-tab="hoy" id="tab-btn-hoy">
+          <i class="fa-solid fa-sun"></i>
+          <span>Hoy</span>
+        </button>
+        <button type="button" class="nav-item-link" data-tab="semana" id="tab-btn-semana">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span>Próximos días</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Datos iniciales inyectados por Flask para carga instantánea -->
+  <script id="initial-weather-data" type="application/json">{{ initial_weather | tojson }}</script>
+
+  <!-- Motor Meteorológico Canvas (heredado de RClock) -->
+  <script src="/static/js/canvas_weather.js?v=1.0"></script>
+
+  <!-- Lógica RTiempo -->
+  <script src="/static/js/rtiempo.js?v=1.0"></script>
+</body>
+
+</html>

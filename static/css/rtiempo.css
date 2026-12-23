@@ -1,0 +1,426 @@
+/* ============================================================
+   RTiempo — rtiempo.css
+   Estilos específicos de la vista del tiempo (hero, horas,
+   detalles y previsión de 14 días).
+   Los estilos globales de fondo, tarjetas, burbujas, navegación
+   y utilidades viven en base.css, cards.css, nav.css y utils.css.
+   ============================================================ */
+
+/* Contenedor principal centrado para móvil */
+.rtiempo-main {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+/* ── Hero: Tiempo Actual (protagonista, grande y nítido) ── */
+.hero-weather {
+    text-align: center;
+    padding: 18px 8px 24px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+}
+
+.hero-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--color-texto);
+    margin-bottom: 6px;
+}
+
+.hero-location i {
+    font-size: 0.88rem;
+    opacity: 0.9;
+}
+
+.hero-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 2px 0 4px;
+}
+
+.hero-weather-icon {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
+    flex-shrink: 0;
+}
+
+.hero-temp {
+    font-size: 4.8rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -3px;
+    color: var(--color-texto);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: flex-start;
+}
+
+.hero-degree {
+    font-size: 2.6rem;
+    font-weight: 300;
+    margin-top: 6px;
+    margin-left: 2px;
+    letter-spacing: 0;
+}
+
+.hero-desc {
+    font-size: 1.28rem;
+    font-weight: 600;
+    color: var(--color-texto);
+    margin-top: 2px;
+}
+
+.hero-minmax {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.98rem;
+    color: var(--color-texto-secundario);
+}
+
+.hero-minmax i {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    margin-right: 2px;
+}
+
+.hero-sep {
+    opacity: 0.6;
+}
+
+/* Consejo breve con la base de cristal transparente de RClock */
+.hero-advice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: transparent;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid transparent;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-texto);
+    max-width: 100%;
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.18s ease, opacity 0.2s ease;
+}
+
+.hero-advice-pill:active {
+    transform: scale(0.96);
+}
+
+.hero-advice-pill.is-changing span {
+    opacity: 0;
+}
+
+.hero-advice-pill span {
+    transition: opacity 0.2s ease;
+}
+
+/* ── Ranita fija centrada encima de «Próximas horas» ── */
+.frog-perch {
+    display: flex;
+    justify-content: center;
+    margin-top: -6px;
+    margin-bottom: -14px;
+    position: relative;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.frog-mascot {
+    width: 96px;
+    height: auto;
+    max-height: 110px;
+    object-fit: contain;
+    display: block;
+}
+
+.hourly-card-with-frog {
+    position: relative;
+    z-index: 2;
+}
+
+/* ── Previsión horaria (scroll horizontal estilo iOS) ── */
+.hourly-card-body {
+    padding: 14px 10px !important;
+}
+
+.hourly-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 4px 6px;
+    scrollbar-width: none;
+}
+
+.hourly-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.hourly-item {
+    flex: 0 0 68px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 4px;
+    border-radius: 16px;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease;
+}
+
+.hourly-item.is-now {
+    background: var(--color-acento-suave);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.hourly-time {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-texto-secundario);
+    font-variant-numeric: tabular-nums;
+}
+
+.hourly-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.hourly-pop {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--azul-cielo-claro);
+    min-height: 15px;
+    line-height: 1;
+}
+
+.hourly-temp {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Cuadrícula de Detalles de Hoy ── */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 1.1rem;
+}
+
+.detail-tile {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 0 !important;
+}
+
+.detail-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-texto-secundario);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.detail-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--color-texto);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.detail-value small {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-texto-secundario);
+}
+
+/* ── Previsión de 14 días (estilo iOS Weather con barra de gradiente) ── */
+.daily-card-body {
+    padding: 8px 14px 12px !important;
+}
+
+.daily-hint {
+    font-size: 0.78rem;
+    color: var(--color-texto-secundario);
+    text-align: center;
+    margin: 2px 0 8px;
+}
+
+.daily-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.daily-row-wrap {
+    border-top: 1px solid var(--color-separador);
+}
+
+.daily-row-wrap:first-child {
+    border-top: none;
+}
+
+.daily-row {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--color-texto);
+    padding: 11px 2px;
+    display: grid;
+    grid-template-columns: 78px 46px 34px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s ease;
+    border-radius: 12px;
+}
+
+.daily-row:active {
+    background: var(--color-acento-suave);
+}
+
+.daily-day-col {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.daily-day-name {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--color-texto);
+}
+
+.daily-day-date {
+    font-size: 0.72rem;
+    color: var(--color-texto-secundario);
+    font-weight: 500;
+}
+
+.daily-icon-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.daily-icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.daily-pop {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--azul-cielo-claro);
+    line-height: 1;
+}
+
+.daily-temp-min,
+.daily-temp-max {
+    font-size: 0.96rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.daily-temp-min {
+    color: var(--color-texto-secundario);
+    text-align: right;
+}
+
+.daily-temp-max {
+    color: var(--color-texto);
+    text-align: left;
+}
+
+.temp-bar-track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.temp-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #facc15 55%, #fb923c 100%);
+}
+
+/* Desplegable de detalles por día */
+.daily-extra {
+    display: none;
+    padding: 0 6px 12px;
+}
+
+.daily-row-wrap.expanded .daily-extra {
+    display: block;
+    animation: fadeIn 0.25s ease;
+}
+
+.daily-extra-desc {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.daily-extra-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: transparent;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    color: var(--color-texto-secundario);
+}
+
+.daily-extra-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.daily-extra-item i {
+    color: var(--azul-cielo-claro);
+    width: 14px;
+    text-align: center;
+}

@@ -1,0 +1,60 @@
+{
+  "sol": [
+    "Hace un sol estupendo, ¡crema de sol y a disfrutar!",
+    "Día de gafas de sol obligatorias. Y un poco de crema, que luego nos quemamos.",
+    "Solazo en Vitoria, aprovecha para dar un paseo antes de que cambie.",
+    "Ni se te ocurra salir sin crema solar hoy, que avisa la rana."
+  ],
+  "calor": [
+    "Hace mucho calor: botellita de agua, sombra y crema de sol.",
+    "Hoy mejor salir pronto o al atardecer, y bien hidratada.",
+    "Calor serio en la calle. ¡Nada de ir sin agua ni sombrero!",
+    "Pega fuerte el sol hoy, crema solar antes de pisar la calle."
+  ],
+  "lluvia": [
+    "Coge el paraguas, no me seas valiente.",
+    "Llueve hoy: paraguas al bolso sí o sí, aunque parezca que para.",
+    "En Vitoria ya sabemos cómo va esto: mejor llevar paraguas que mojarse.",
+    "Día de paraguas y calzado cómodo. ¡No lo dejes en la entrada!"
+  ],
+  "tormenta": [
+    "Tormenta prevista: paraguas fuerte y precaución al salir.",
+    "Hoy hay tormenta, mejor llevar paraguas bueno y no fiarse del cielo.",
+    "Truenos a la vista. Si puedes, evita salir cuando arrecie."
+  ],
+  "nieve": [
+    "Riesgo de nieve: abrigo gordo, guantes y mucho cuidado al caminar.",
+    "¡Abrígate hasta las orejas! Hoy toca botas que no resbalen.",
+    "Nieve en Vitoria: bufanda, gorro y pasitos cortos."
+  ],
+  "frio": [
+    "Abrígate bien, que luego te quejas del frío de Vitoria.",
+    "Hace fresco de verdad: bufanda y buen abrigo antes de salir.",
+    "No salgas con chaquetilla fina hoy, que hace frío de abrigo.",
+    "Día de ir bien tapadita: bufanda, abrigo y a correr."
+  ],
+  "viento": [
+    "Sopla bastante viento hoy, abróchate bien el abrigo y cuidado con el pelo.",
+    "Día ventoso en Vitoria: si llevas paraguas, agárralo con ganas.",
+    "Hace un viento que despeina ideas, mejor ir bien abrigada."
+  ],
+  "niebla": [
+    "Hay niebla hoy: chaqueta abrigada y cuidado al cruzar.",
+    "Vitoria amaneció entre niebla, abrígate que la humedad cala.",
+    "Día misterioso de niebla, mejor salir con algo de abrigo."
+  ],
+  "nublado": [
+    "Cielo nublado hoy, lleva una capa extra por si refresca.",
+    "Nubes en Ariznavarra: ni frío ni calor, una chaquetilla siempre viene bien.",
+    "Aunque no se vea el sol, un paseo sienta de maravilla."
+  ],
+  "noche": [
+    "Noche tranquila y despejada. Si sales, llévate abrigo que refresca.",
+    "Ya es de noche en Vitoria, toca abrigarse si hay recado tardío.",
+    "Buenas noches desde Ariznavarra, mañana más y mejor tiempo."
+  ],
+  "general": [
+    "Buen tiempo para salir a dar un paseo.",
+    "Echa un vistazo a las próximas horas antes de elegir abrigo."
+  ]
+}
