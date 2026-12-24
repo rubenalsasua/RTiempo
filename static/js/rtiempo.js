@@ -2,6 +2,7 @@
   'use strict';
 
   const ICONS_BASE = '/static/img/weather_icons/';
+  const FROG_BASE = '/static/img/frog/';
   const AUTO_REFRESH_MS = 15 * 60 * 1000;
 
   const THEME_COLORS = {
@@ -44,6 +45,7 @@
   const elHeroMin = document.getElementById('hero-min');
   const elHeroAdviceBtn = document.getElementById('hero-advice');
   const elHeroAdvice = document.getElementById('hero-advice-text');
+  const elFrogMascot = document.getElementById('frog-mascot');
 
   const elHourlyStrip = document.getElementById('hourly-strip');
   const elDailyList = document.getElementById('daily-list');
@@ -229,6 +231,12 @@
     if (elHeroDesc) elHeroDesc.textContent = data.description || '';
     if (elHeroMax) elHeroMax.textContent = `${roundTemp(data.temp_max)}°`;
     if (elHeroMin) elHeroMin.textContent = `${roundTemp(data.temp_min)}°`;
+
+    // Actualizar ranita según el estado meteorológico (sin interacción)
+    if (elFrogMascot && data.mascot_image) {
+      elFrogMascot.src = `${FROG_BASE}${encodeURIComponent(data.mascot_image)}`;
+      elFrogMascot.dataset.state = data.mascot_state || 'nublado';
+    }
 
     // Actualizar frase y lista de bromas/consejos de esta categoría
     if (Array.isArray(data.advice_list) && data.advice_list.length > 0) {

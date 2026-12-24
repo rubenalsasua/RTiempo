@@ -129,16 +129,16 @@ def _resolve_mascot_state(
 
 
 MASCOT_IMAGE_MAP: Dict[str, str] = {
-    "sol": "frog_sol.webp",
-    "calor": "frog_calor.webp",
-    "lluvia": "frog_lluvia.webp",
-    "tormenta": "frog_tormenta.webp",
-    "nieve": "frog_nieve.webp",
-    "frio": "frog_nieve.webp",
-    "viento": "frog_viento.webp",
-    "niebla": "frog_nublado.webp",
-    "nublado": "frog_nublado.webp",
-    "noche": "frog_nublado.webp",
+    "sol": "ranita_normal.png",
+    "calor": "ranita_normal.png",
+    "lluvia": "ranita_lluvia.png",
+    "tormenta": "ranita_lluvia.png",
+    "nieve": "ranita_frio.png",
+    "frio": "ranita_frio.png",
+    "viento": "ranita_viento.png",
+    "niebla": "ranita_normal.png",
+    "nublado": "ranita_normal.png",
+    "noche": "ranita_noche.png",
 }
 
 
@@ -380,7 +380,7 @@ class WeatherService:
             "sunrise": today["sunrise"],
             "sunset": today["sunset"],
             "mascot_state": mascot_state,
-            "mascot_image": MASCOT_IMAGE_MAP.get(mascot_state, "frog_nublado.webp"),
+            "mascot_image": MASCOT_IMAGE_MAP.get(mascot_state, "ranita_normal.png"),
             "advice": advice,
             "advice_list": advice_list,
             "updated_at": now.strftime("%H:%M"),
@@ -412,7 +412,7 @@ class WeatherService:
             "sunrise": "—",
             "sunset": "—",
             "mascot_state": "nublado",
-            "mascot_image": "frog_nublado.webp",
+            "mascot_image": "ranita_normal.png",
             "advice": "Comprueba la conexión WiFi e inténtalo de nuevo.",
             "advice_list": ["Comprueba la conexión WiFi e inténtalo de nuevo."],
             "updated_at": now.strftime("%H:%M"),

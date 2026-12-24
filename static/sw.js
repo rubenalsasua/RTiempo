@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rtiempo-static-v1';
+const CACHE_NAME = 'rtiempo-static-v2';
 const STATIC_ASSETS = [
   '/static/css/colors.css',
   '/static/css/base.css',

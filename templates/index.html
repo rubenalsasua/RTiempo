@@ -21,12 +21,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Estilos modulares heredados de RClock + estilos propios RTiempo -->
-  <link rel="stylesheet" href="/static/css/colors.css?v=1.0">
-  <link rel="stylesheet" href="/static/css/base.css?v=1.0">
-  <link rel="stylesheet" href="/static/css/cards.css?v=1.0">
-  <link rel="stylesheet" href="/static/css/nav.css?v=1.0">
-  <link rel="stylesheet" href="/static/css/utils.css?v=1.0">
-  <link rel="stylesheet" href="/static/css/rtiempo.css?v=1.0">
+  <link rel="stylesheet" href="/static/css/colors.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/base.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/cards.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/nav.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/utils.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/rtiempo.css?v=2.0">
 </head>
 
 <body class="{{ 'is-day' if initial_weather.is_day else 'is-night' }} theme-{{ initial_weather.condition }}">
@@ -97,12 +97,14 @@
         </button>
       </section>
 
-      <!-- Ranita fija centrada encima de «Próximas horas» -->
+      <!-- Ranita centrada encima de «Próximas horas» -->
       <div class="frog-perch" aria-hidden="true">
         <img
-          src="/static/img/frog/ranita.png"
+          src="/static/img/frog/{{ initial_weather.mascot_image }}"
           alt=""
           class="frog-mascot"
+          id="frog-mascot"
+          data-state="{{ initial_weather.mascot_state }}"
         >
       </div>
 
@@ -217,7 +219,7 @@
   <script src="/static/js/canvas_weather.js?v=1.0"></script>
 
   <!-- Lógica RTiempo -->
-  <script src="/static/js/rtiempo.js?v=1.0"></script>
+  <script src="/static/js/rtiempo.js?v=2.0"></script>
 </body>
 
 </html>

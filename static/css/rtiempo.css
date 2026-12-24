@@ -131,22 +131,27 @@
     transition: opacity 0.2s ease;
 }
 
-/* ── Ranita fija centrada encima de «Próximas horas» ── */
+/* ── Ranita centrada encima de «Próximas horas» ── */
 .frog-perch {
     display: flex;
     justify-content: center;
-    margin-top: -6px;
-    margin-bottom: -14px;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    margin-top: -4px;
+    margin-bottom: -10px;
     position: relative;
     z-index: 3;
     pointer-events: none;
 }
 
 .frog-mascot {
-    width: 96px;
-    height: auto;
-    max-height: 110px;
+    width: min(34vw, 130px);
+    height: min(34vw, 130px);
+    max-width: 100%;
     object-fit: contain;
+    object-position: bottom center;
     display: block;
 }
 
