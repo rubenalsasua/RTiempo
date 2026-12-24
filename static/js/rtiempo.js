@@ -23,7 +23,7 @@
     nublado: 'ranita_normal.png',
     lluvia: 'ranita_lluvia.png',
     tormenta: 'ranita_lluvia.png',
-    nieve: 'ranita_frio.png',
+    nieve: 'ranita_nieve.png',
     niebla: 'ranita_normal.png'
   };
 
