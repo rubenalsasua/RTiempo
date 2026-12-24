@@ -21,12 +21,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Estilos modulares heredados de RClock + estilos propios RTiempo -->
-  <link rel="stylesheet" href="/static/css/colors.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/base.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/cards.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/nav.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/colors.css?v=3.0">
+  <link rel="stylesheet" href="/static/css/base.css?v=3.0">
+  <link rel="stylesheet" href="/static/css/cards.css?v=3.0">
+  <link rel="stylesheet" href="/static/css/nav.css?v=4.0">
   <link rel="stylesheet" href="/static/css/utils.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/rtiempo.css?v=2.0">
+  <link rel="stylesheet" href="/static/css/rtiempo.css?v=4.0">
 </head>
 
 <body class="{{ 'is-day' if initial_weather.is_day else 'is-night' }} theme-{{ initial_weather.condition }}">
@@ -157,8 +157,57 @@
         </div>
       </section>
 
+      <section class="rteam-card weather-preview" id="weather-preview" aria-labelledby="weather-preview-title">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span id="weather-preview-title">Probar fondos</span>
+          </div>
+          <button type="button" class="weather-preview-reset" data-weather-reset>
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            Tiempo real
+          </button>
+        </div>
+        <div class="card-body weather-preview-body">
+          <div class="weather-preview-cycle" role="group" aria-label="Momento del día">
+            <button type="button" class="cycle-pill" data-weather-period="day" aria-pressed="false">
+              <i class="fa-solid fa-sun" aria-hidden="true"></i> Día
+            </button>
+            <button type="button" class="cycle-pill" data-weather-period="night" aria-pressed="false">
+              <i class="fa-solid fa-moon" aria-hidden="true"></i> Noche
+            </button>
+          </div>
+          <div class="weather-preview-grid" role="group" aria-label="Condición meteorológica">
+            <button type="button" class="weather-btn" data-weather-condition="clear" aria-pressed="false">
+              <i class="fa-solid fa-sun btn-icon" aria-hidden="true"></i><span>Despejado</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="partly-cloudy" aria-pressed="false">
+              <i class="fa-solid fa-cloud-sun btn-icon" aria-hidden="true"></i><span>Parcial</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="cloudy" aria-pressed="false">
+              <i class="fa-solid fa-cloud btn-icon" aria-hidden="true"></i><span>Nublado</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="rain" aria-pressed="false">
+              <i class="fa-solid fa-cloud-rain btn-icon" aria-hidden="true"></i><span>Lluvia</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="heavy-rain" aria-pressed="false">
+              <i class="fa-solid fa-cloud-showers-heavy btn-icon" aria-hidden="true"></i><span>Fuerte</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="thunderstorm" aria-pressed="false">
+              <i class="fa-solid fa-cloud-bolt btn-icon" aria-hidden="true"></i><span>Tormenta</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="snow" aria-pressed="false">
+              <i class="fa-solid fa-snowflake btn-icon" aria-hidden="true"></i><span>Nieve</span>
+            </button>
+            <button type="button" class="weather-btn" data-weather-condition="fog" aria-pressed="false">
+              <i class="fa-solid fa-smog btn-icon" aria-hidden="true"></i><span>Niebla</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <footer class="app-footer">
-        Datos de Open-Meteo · Vitoria-Gasteiz
+        Datos de Open-Meteo
       </footer>
 
     </main>
@@ -191,6 +240,66 @@
 
     </main>
 
+    <!-- PESTAÑA 3: UBICACIONES GUARDADAS -->
+    <main class="tab-pane" id="pane-ubicacion">
+      <details class="rteam-card location-search-card" id="location-search-panel" open>
+        <summary class="card-header location-search-summary">
+          <div class="card-title">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            <span>Buscar localidad</span>
+          </div>
+          <i class="fa-solid fa-chevron-down location-search-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="card-body location-card-body">
+          <p class="location-help">Busca una ciudad o localidad y añádela a tu lista.</p>
+          <form id="location-search-form">
+            <label class="location-label" for="location-query">Ciudad o localidad</label>
+            <div class="location-search-row">
+              <input
+                type="search"
+                id="location-query"
+                name="q"
+                maxlength="80"
+                placeholder="Ej.: Bilbao"
+                autocomplete="off"
+                required
+              >
+              <button type="submit" class="btn-RTeam-ok location-search-button" id="location-search-button">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                Buscar
+              </button>
+            </div>
+          </form>
+          <p class="location-search-status" id="location-search-status" role="status" aria-live="polite"></p>
+          <div class="location-list" id="location-search-results"></div>
+        </div>
+      </details>
+
+      <section class="rteam-card saved-locations-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Mis ubicaciones</span>
+          </div>
+        </div>
+        <div class="card-body location-card-body">
+          <button type="button" class="location-row location-home" id="location-home">
+            <span class="location-row-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
+            <span class="location-row-text">
+              <strong>Vitoria-Gasteiz</strong>
+              <small>Ubicación principal</small>
+            </span>
+            <span class="location-row-action">Ver tiempo</span>
+          </button>
+          <div class="location-list" id="saved-locations"></div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        Tus localidades guardadas solo se almacenan en este dispositivo.
+      </footer>
+    </main>
+
     <!-- Toast flotante -->
     <div class="toast-msg" id="toast-msg" role="status" aria-live="polite">Actualizado</div>
 
@@ -208,6 +317,10 @@
           <i class="fa-regular fa-calendar-days"></i>
           <span>Próximos días</span>
         </button>
+        <button type="button" class="nav-item-link" data-tab="ubicacion" id="tab-btn-ubicacion">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Ubicación</span>
+        </button>
       </div>
     </nav>
   </div>
@@ -219,7 +332,7 @@
   <script src="/static/js/canvas_weather.js?v=1.0"></script>
 
   <!-- Lógica RTiempo -->
-  <script src="/static/js/rtiempo.js?v=2.0"></script>
+  <script src="/static/js/rtiempo.js?v=3.0"></script>
 </body>
 
 </html>

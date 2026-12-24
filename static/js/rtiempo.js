@@ -3,7 +3,29 @@
 
   const ICONS_BASE = '/static/img/weather_icons/';
   const FROG_BASE = '/static/img/frog/';
+  const LOCATION_STORAGE_KEY = 'rtiempo.saved-locations.v1';
   const AUTO_REFRESH_MS = 15 * 60 * 1000;
+
+  const PREVIEW_MASCOT_STATES = {
+    clear: { day: 'sol', night: 'noche' },
+    'partly-cloudy': { day: 'sol', night: 'noche' },
+    cloudy: { day: 'nublado', night: 'noche' },
+    rain: { day: 'lluvia', night: 'lluvia' },
+    'heavy-rain': { day: 'lluvia', night: 'lluvia' },
+    thunderstorm: { day: 'tormenta', night: 'tormenta' },
+    snow: { day: 'nieve', night: 'nieve' },
+    fog: { day: 'niebla', night: 'niebla' }
+  };
+
+  const MASCOT_IMAGES = {
+    sol: 'ranita_normal.png',
+    noche: 'ranita_noche.png',
+    nublado: 'ranita_normal.png',
+    lluvia: 'ranita_lluvia.png',
+    tormenta: 'ranita_lluvia.png',
+    nieve: 'ranita_frio.png',
+    niebla: 'ranita_normal.png'
+  };
 
   const THEME_COLORS = {
     'clear-day': '#0284c7',
@@ -26,10 +48,17 @@
 
   let weatherCanvas = null;
   let toastTimer = null;
-  let isFetching = false;
   let lastFetchTs = Date.now();
   let currentAdviceList = [];
   let currentAdviceIndex = 0;
+  let liveWeatherTheme = { condition: 'clear-day', isDay: true };
+  let liveMascot = { image: 'ranita_normal.png', state: 'nublado' };
+  let previewTheme = null;
+  let activeLocation = null;
+  let savedLocations = [];
+  let searchResults = [];
+  let weatherRequestSequence = 0;
+  let locationSelectionSequence = 0;
 
   const elStatusDot = document.getElementById('status-dot');
   const elUpdatedTime = document.getElementById('updated-time');
@@ -78,6 +107,207 @@
     toastTimer = setTimeout(() => elToast.classList.remove('show'), 2400);
   }
 
+  function normalizeLocation(location) {
+    if (!location || typeof location !== 'object') return null;
+
+    const latitude = Number(location.latitude);
+    const longitude = Number(location.longitude);
+    const name = String(location.name || '').trim();
+    const admin1 = String(location.admin1 || '').trim();
+    const country = String(location.country || '').trim();
+    const displayName = String(location.display_name || [name, admin1, country].filter(Boolean).join(', ')).trim();
+
+    if (
+      !name ||
+      !displayName ||
+      displayName.length > 120 ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      return null;
+    }
+
+    return {
+      id: String(location.id || `${latitude.toFixed(5)},${longitude.toFixed(5)}`),
+      name,
+      admin1,
+      country,
+      display_name: displayName,
+      latitude,
+      longitude
+    };
+  }
+
+  function locationKey(location) {
+    return `${location.latitude.toFixed(4)},${location.longitude.toFixed(4)}`;
+  }
+
+  function loadSavedLocations() {
+    const stored = window.localStorage.getItem(LOCATION_STORAGE_KEY);
+    if (!stored) return [];
+
+    try {
+      const parsed = JSON.parse(stored);
+      if (!Array.isArray(parsed)) {
+        console.warn('La lista de localidades guardadas no tiene un formato válido.');
+        return [];
+      }
+
+      const uniqueLocations = new Map();
+      parsed.forEach((item) => {
+        const location = normalizeLocation(item);
+        if (location && !uniqueLocations.has(locationKey(location))) {
+          uniqueLocations.set(locationKey(location), location);
+        }
+      });
+      return Array.from(uniqueLocations.values());
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      console.warn('No se pudo interpretar la lista de localidades guardadas:', error);
+      return [];
+    }
+  }
+
+  function saveSavedLocations() {
+    try {
+      window.localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(savedLocations));
+      return true;
+    } catch (error) {
+      console.warn('No se pudieron guardar las localidades:', error);
+      showToast('No se pudieron guardar las localidades en este dispositivo');
+      return false;
+    }
+  }
+
+  function createLocationText(location) {
+    const text = document.createElement('span');
+    text.className = 'location-row-text';
+
+    const name = document.createElement('strong');
+    name.textContent = location.name;
+    text.appendChild(name);
+
+    const details = [location.admin1, location.country].filter(Boolean).join(', ');
+    if (details) {
+      const subtitle = document.createElement('small');
+      subtitle.textContent = details;
+      text.appendChild(subtitle);
+    }
+
+    return text;
+  }
+
+  function renderSearchResults() {
+    const container = document.getElementById('location-search-results');
+    if (!container) return;
+    container.innerHTML = '';
+
+    searchResults.forEach((location) => {
+      const row = document.createElement('div');
+      row.className = 'location-result';
+
+      const text = createLocationText(location);
+      row.appendChild(text);
+
+      const isSaved = savedLocations.some((saved) => locationKey(saved) === locationKey(location));
+      const addButton = document.createElement('button');
+      addButton.type = 'button';
+      addButton.className = 'location-row-button';
+      addButton.textContent = isSaved ? 'Añadida' : 'Añadir';
+      addButton.disabled = isSaved;
+      addButton.setAttribute('aria-label', `${isSaved ? 'Localidad ya guardada' : 'Añadir'} ${location.display_name}`);
+      addButton.addEventListener('click', () => {
+        if (isSaved) return;
+        savedLocations.push(location);
+        if (!saveSavedLocations()) {
+          savedLocations.pop();
+          return;
+        }
+        renderSavedLocations();
+        searchResults = [];
+        const searchPanel = document.getElementById('location-search-panel');
+        const searchInput = document.getElementById('location-query');
+        const searchStatus = document.getElementById('location-search-status');
+        if (searchPanel) searchPanel.open = false;
+        if (searchInput) searchInput.value = '';
+        if (searchStatus) searchStatus.textContent = '';
+        renderSearchResults();
+        showToast(`${location.name} añadida a tus ubicaciones`);
+      });
+      row.appendChild(addButton);
+      container.appendChild(row);
+    });
+  }
+
+  function renderSavedLocations() {
+    const container = document.getElementById('saved-locations');
+    const homeButton = document.getElementById('location-home');
+    if (!container) return;
+
+    if (homeButton) {
+      homeButton.classList.toggle('active', activeLocation === null);
+      homeButton.setAttribute('aria-pressed', activeLocation === null ? 'true' : 'false');
+    }
+
+    container.innerHTML = '';
+    if (savedLocations.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-empty';
+      empty.textContent = 'Todavía no has guardado otras localidades.';
+      container.appendChild(empty);
+      return;
+    }
+
+    savedLocations.forEach((location) => {
+      const row = document.createElement('div');
+      row.className = 'location-saved-item';
+
+      const selectButton = document.createElement('button');
+      selectButton.type = 'button';
+      selectButton.className = 'location-row location-select';
+      const isActive = activeLocation !== null && locationKey(activeLocation) === locationKey(location);
+      selectButton.classList.toggle('active', isActive);
+      selectButton.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+      const icon = document.createElement('span');
+      icon.className = 'location-row-icon';
+      icon.innerHTML = '<i class="fa-solid fa-location-dot" aria-hidden="true"></i>';
+      selectButton.appendChild(icon);
+      selectButton.appendChild(createLocationText(location));
+
+      const action = document.createElement('span');
+      action.className = 'location-row-action';
+      action.textContent = isActive ? 'Seleccionada' : 'Ver tiempo';
+      selectButton.appendChild(action);
+      selectButton.addEventListener('click', () => selectLocation(location));
+      row.appendChild(selectButton);
+
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.className = 'location-row-button remove';
+      removeButton.setAttribute('aria-label', `Eliminar ${location.display_name}`);
+      removeButton.title = `Eliminar ${location.display_name}`;
+      removeButton.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>';
+      removeButton.addEventListener('click', () => {
+        const index = savedLocations.findIndex((saved) => locationKey(saved) === locationKey(location));
+        if (index < 0) return;
+        const [removedLocation] = savedLocations.splice(index, 1);
+        if (!saveSavedLocations()) {
+          savedLocations.splice(index, 0, removedLocation);
+          return;
+        }
+        renderSavedLocations();
+        renderSearchResults();
+      });
+      row.appendChild(removeButton);
+      container.appendChild(row);
+    });
+  }
+
   function applyTheme(condition, isDay) {
     const cond = condition || 'clear-day';
     const dayFlag = typeof isDay === 'boolean' ? isDay : !cond.includes('night');
@@ -91,6 +321,152 @@
     if (elMetaTheme) {
       elMetaTheme.setAttribute('content', THEME_COLORS[cond] || (dayFlag ? '#0284c7' : '#020617'));
     }
+  }
+
+  function applyMascot(image, state) {
+    if (!elFrogMascot) return;
+    elFrogMascot.src = `${FROG_BASE}${encodeURIComponent(image)}`;
+    elFrogMascot.dataset.state = state;
+  }
+
+  function applyPreviewMascot(condition, isDay) {
+    const period = isDay ? 'day' : 'night';
+    const state = PREVIEW_MASCOT_STATES[condition][period];
+    applyMascot(MASCOT_IMAGES[state], state);
+  }
+
+  function syncWeatherPreview(condition, isDay) {
+    const baseCondition = condition.replace(/-(day|night)$/, '');
+    const period = isDay ? 'day' : 'night';
+
+    document.querySelectorAll('[data-weather-condition]').forEach((button) => {
+      const selected = button.dataset.weatherCondition === baseCondition;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-weather-period]').forEach((button) => {
+      const selected = button.dataset.weatherPeriod === period;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  function resetWeatherPreview() {
+    previewTheme = null;
+    applyTheme(liveWeatherTheme.condition, liveWeatherTheme.isDay);
+    applyMascot(liveMascot.image, liveMascot.state);
+    syncWeatherPreview(liveWeatherTheme.condition, liveWeatherTheme.isDay);
+  }
+
+  function initWeatherPreview() {
+    const preview = document.getElementById('weather-preview');
+    if (!preview) return;
+
+    function showPreview() {
+      const condition = `${previewTheme.condition}-${previewTheme.isDay ? 'day' : 'night'}`;
+      applyTheme(condition, previewTheme.isDay);
+      applyPreviewMascot(previewTheme.condition, previewTheme.isDay);
+      syncWeatherPreview(condition, previewTheme.isDay);
+    }
+
+    preview.querySelectorAll('[data-weather-period]').forEach((button) => {
+      button.addEventListener('click', () => {
+        previewTheme = previewTheme || {
+          condition: liveWeatherTheme.condition.replace(/-(day|night)$/, ''),
+          isDay: liveWeatherTheme.isDay
+        };
+        previewTheme.isDay = button.dataset.weatherPeriod === 'day';
+        showPreview();
+      });
+    });
+
+    preview.querySelectorAll('[data-weather-condition]').forEach((button) => {
+      button.addEventListener('click', () => {
+        previewTheme = previewTheme || {
+          condition: liveWeatherTheme.condition.replace(/-(day|night)$/, ''),
+          isDay: liveWeatherTheme.isDay
+        };
+        previewTheme.condition = button.dataset.weatherCondition;
+        showPreview();
+      });
+    });
+
+    const resetButton = preview.querySelector('[data-weather-reset]');
+    if (resetButton) {
+      resetButton.addEventListener('click', resetWeatherPreview);
+    }
+  }
+
+  async function selectLocation(location) {
+    const selectionId = ++locationSelectionSequence;
+    const previousLocation = activeLocation;
+    activeLocation = location;
+    resetWeatherPreview();
+    renderSavedLocations();
+
+    const succeeded = await fetchWeather(false, location);
+    if (selectionId !== locationSelectionSequence) return;
+    if (succeeded === false) {
+      activeLocation = previousLocation;
+      renderSavedLocations();
+      showToast(`No se pudo cargar el tiempo de ${location ? location.name : 'Vitoria-Gasteiz'}`);
+      return;
+    }
+
+    const todayTab = document.getElementById('tab-btn-hoy');
+    if (todayTab) todayTab.click();
+  }
+
+  function initLocations() {
+    savedLocations = loadSavedLocations();
+    renderSavedLocations();
+
+    const form = document.getElementById('location-search-form');
+    const input = document.getElementById('location-query');
+    const status = document.getElementById('location-search-status');
+    const searchButton = document.getElementById('location-search-button');
+    const homeButton = document.getElementById('location-home');
+
+    if (homeButton) {
+      homeButton.addEventListener('click', () => selectLocation(null));
+    }
+    if (!form || !input || !status || !searchButton) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (query.length < 2) {
+        status.textContent = 'Escribe al menos 2 caracteres para buscar.';
+        return;
+      }
+
+      status.textContent = 'Buscando localidades…';
+      searchButton.disabled = true;
+      searchResults = [];
+      renderSearchResults();
+
+      try {
+        const response = await fetch(`/api/locations/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+
+        searchResults = Array.isArray(data.results)
+          ? data.results.map(normalizeLocation).filter(Boolean)
+          : [];
+        renderSearchResults();
+        status.textContent = searchResults.length
+          ? `Se encontraron ${searchResults.length} localidades.`
+          : 'No se encontraron localidades con ese nombre.';
+      } catch (error) {
+        console.warn('Error buscando localidades:', error);
+        status.textContent = error.message || 'No se pudo completar la búsqueda.';
+      } finally {
+        searchButton.disabled = false;
+      }
+    });
   }
 
   function renderHourly(hourly) {
@@ -213,7 +589,14 @@
   function renderWeather(data) {
     if (!data) return;
 
-    applyTheme(data.condition, data.is_day);
+    liveWeatherTheme = {
+      condition: data.condition || 'clear-day',
+      isDay: typeof data.is_day === 'boolean' ? data.is_day : !(data.condition || '').includes('night')
+    };
+    if (!previewTheme) {
+      applyTheme(liveWeatherTheme.condition, liveWeatherTheme.isDay);
+      syncWeatherPreview(liveWeatherTheme.condition, liveWeatherTheme.isDay);
+    }
 
     if (elStatusDot) {
       elStatusDot.classList.toggle('connected', !data.offline);
@@ -232,10 +615,14 @@
     if (elHeroMax) elHeroMax.textContent = `${roundTemp(data.temp_max)}°`;
     if (elHeroMin) elHeroMin.textContent = `${roundTemp(data.temp_min)}°`;
 
-    // Actualizar ranita según el estado meteorológico (sin interacción)
-    if (elFrogMascot && data.mascot_image) {
-      elFrogMascot.src = `${FROG_BASE}${encodeURIComponent(data.mascot_image)}`;
-      elFrogMascot.dataset.state = data.mascot_state || 'nublado';
+    if (data.mascot_image) {
+      liveMascot = {
+        image: data.mascot_image,
+        state: data.mascot_state || 'nublado'
+      };
+      if (!previewTheme) {
+        applyMascot(liveMascot.image, liveMascot.state);
+      }
     }
 
     // Actualizar frase y lista de bromas/consejos de esta categoría
@@ -262,33 +649,44 @@
     renderDaily(data.daily, data.week_min, data.week_max);
   }
 
-  async function fetchWeather(forceRefresh = false) {
-    if (isFetching) return;
-    isFetching = true;
+  async function fetchWeather(forceRefresh = false, location = activeLocation) {
+    const requestId = ++weatherRequestSequence;
 
     if (elBtnRefresh) elBtnRefresh.classList.add('is-loading');
 
     try {
       const endpoint = forceRefresh ? '/api/weather/refresh' : '/api/weather';
       const options = forceRefresh ? { method: 'POST' } : { method: 'GET' };
-      const res = await fetch(endpoint, options);
+      const query = location
+        ? `?${new URLSearchParams({
+            latitude: String(location.latitude),
+            longitude: String(location.longitude),
+            city: location.display_name
+          })}`
+        : '';
+      const res = await fetch(`${endpoint}${query}`, options);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (requestId !== weatherRequestSequence) return null;
       renderWeather(data);
       lastFetchTs = Date.now();
 
       if (forceRefresh) {
         showToast(data.offline ? 'Sin conexión con Open-Meteo' : 'Tiempo actualizado');
       }
+      return true;
     } catch (err) {
+      if (requestId !== weatherRequestSequence) return null;
       console.warn('Error obteniendo el tiempo:', err);
       if (elStatusDot) elStatusDot.classList.remove('connected');
       if (forceRefresh) {
         showToast('No se pudo actualizar el tiempo');
       }
+      return false;
     } finally {
-      isFetching = false;
-      if (elBtnRefresh) elBtnRefresh.classList.remove('is-loading');
+      if (requestId === weatherRequestSequence && elBtnRefresh) {
+        elBtnRefresh.classList.remove('is-loading');
+      }
     }
   }
 
@@ -357,6 +755,8 @@
     }
 
     initTabs();
+    initWeatherPreview();
+    initLocations();
 
     // Renderizar inmediatamente los datos iniciales inyectados por Flask
     const initialTag = document.getElementById('initial-weather-data');

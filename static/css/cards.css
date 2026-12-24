@@ -50,6 +50,12 @@
 .card-title svg {
     color: var(--color-acento-2);
     font-size: 1.05rem;
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
 }
 
 .card-subtitle {

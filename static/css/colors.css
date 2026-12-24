@@ -46,16 +46,21 @@
     --color-overlay-bottom:     rgba(8, 17, 31, 0.65);
 
     --color-texto:              #ffffff;
-    --color-texto-secundario:   rgba(240, 249, 255, 0.82);
+    --color-texto-secundario:   #e2e8f0;
     --color-texto-sobre-claro:  #08111f;
-
-    /* Acentos secundarios y Botones interactivos (Azul cielo) */
-    --color-acento:             var(--azul-cielo-claro);
-    --color-acento-hover:       #bae6fd;
-    --color-acento-suave:       var(--azul-cielo-suave);
 
     --color-acento-2:           var(--azul-cielo);
     --color-acento-2-hover:     var(--azul-cielo-hover);
+    --color-acento:             var(--color-acento-2);
+    --color-acento-hover:       var(--color-acento-2-hover);
+    --color-acento-suave:       var(--azul-cielo-suave);
+    --weather-nav-surface:      rgba(8, 17, 31, 0.88);
+    --weather-selected-surface: rgba(8, 17, 31, 0.94);
+    --weather-icon-surface:     rgba(8, 17, 31, 0.94);
+    --weather-card-surface:     rgba(8, 17, 31, 0.76);
+    --weather-action-bg:        #0369a1;
+    --weather-action-hover:     #075985;
+    --weather-action-text:      #ffffff;
 
     --color-alerta:             var(--carmesi);
     --color-alerta-hover:       var(--carmesi-oscuro);
@@ -72,6 +77,87 @@
     --color-input-placeholder:  rgba(240, 249, 255, 0.45);
     --color-separador:          rgba(255, 255, 255, 0.12);
     --sombra-texto:             var(--sombra-texto-noche);
+}
+
+body {
+    --color-acento:             var(--color-acento-2);
+    --color-acento-hover:       var(--color-acento-2-hover);
+    --color-input-borde:        color-mix(in srgb, var(--color-acento-2) 48%, transparent);
+}
+
+body.theme-clear-day,
+body.theme-partly-cloudy-day {
+    --color-texto:              #08111f;
+    --color-texto-secundario:   #08111f;
+    --color-input-placeholder:  #08111f;
+    --color-acento-2:           #facc15;
+    --color-acento-2-hover:     #eab308;
+    --color-acento-suave:       rgba(250, 204, 21, 0.2);
+    --weather-selected-surface: rgba(8, 17, 31, 0.94);
+    --weather-icon-surface:     rgba(8, 17, 31, 0.94);
+    --weather-action-bg:        #facc15;
+    --weather-action-hover:     #eab308;
+    --weather-action-text:      #08111f;
+}
+
+body.theme-cloudy-day {
+    --color-acento-2:           #fbbf24;
+    --color-acento-2-hover:     #f59e0b;
+    --color-acento-suave:       rgba(251, 191, 36, 0.2);
+    --weather-selected-surface: rgba(8, 17, 31, 0.94);
+    --weather-icon-surface:     rgba(8, 17, 31, 0.94);
+    --weather-action-bg:        #fbbf24;
+    --weather-action-hover:     #f59e0b;
+    --weather-action-text:      #08111f;
+}
+
+body.theme-rain-day,
+body.theme-heavy-rain-day {
+    --color-acento-2:           #7dd3fc;
+    --color-acento-2-hover:     #bae6fd;
+    --color-acento-suave:       rgba(125, 211, 252, 0.2);
+    --weather-selected-surface: #1e3a5f;
+    --weather-icon-surface:     #1e3a5f;
+    --weather-action-bg:        #1e3a5f;
+    --weather-action-hover:     #33537a;
+    --weather-action-text:      #ffffff;
+}
+
+body.theme-thunderstorm-day {
+    --color-acento-2:           #facc15;
+    --color-acento-2-hover:     #eab308;
+    --color-acento-suave:       rgba(250, 204, 21, 0.2);
+    --weather-selected-surface: #1e1b4b;
+    --weather-icon-surface:     #1e1b4b;
+    --weather-action-bg:        #facc15;
+    --weather-action-hover:     #eab308;
+    --weather-action-text:      #08111f;
+}
+
+body.theme-snow-day,
+body.theme-fog-day {
+    --color-acento-2:           #0b192e;
+    --color-acento-2-hover:     #102a45;
+    --color-acento-suave:       rgba(11, 25, 46, 0.14);
+    --weather-selected-surface: #f1f5f9;
+    --weather-icon-surface:     #f1f5f9;
+    --weather-action-bg:        #0b192e;
+    --weather-action-hover:     #102a45;
+    --weather-action-text:      #ffffff;
+}
+
+body.is-night {
+    --color-acento-2:           #f8fafc;
+    --color-acento-2-hover:     #e2e8f0;
+    --color-acento-suave:       rgba(248, 250, 252, 0.16);
+    --weather-nav-surface:      rgba(2, 6, 23, 0.92);
+    --weather-selected-surface: rgba(2, 6, 23, 0.98);
+    --weather-icon-surface:     rgba(2, 6, 23, 0.98);
+    --weather-card-surface:     rgba(2, 6, 23, 0.82);
+    --weather-action-bg:        #f8fafc;
+    --weather-action-hover:     #e2e8f0;
+    --weather-action-text:      #08111f;
+    --color-input-fondo:        rgba(2, 6, 23, 0.9);
 }
 
 /* ── Nivel 3: Formas y Sombras ── */

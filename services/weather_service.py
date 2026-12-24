@@ -18,6 +18,7 @@ DEFAULT_LONGITUDE = -2.6850
 DEFAULT_CITY = "Vitoria-Gasteiz · Ariznavarra"
 DEFAULT_TIMEZONE = "Europe/Madrid"
 CACHE_DURATION_SECONDS = 15 * 60
+MAX_CACHED_LOCATIONS = 32
 FORECAST_DAYS = 14  # Open-Meteo gratuito ofrece hasta 16 días
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -172,39 +173,137 @@ class WeatherService:
         self.timezone = timezone
         self.forecast_days = forecast_days
         self._lock = threading.Lock()
-        self._cached_data: Optional[Dict[str, Any]] = None
-        self._last_fetch: Optional[datetime.datetime] = None
+        self._cached_data: Dict[Tuple[float, float, str, str], Dict[str, Any]] = {}
+        self._last_fetch: Dict[Tuple[float, float, str, str], datetime.datetime] = {}
 
-    def get_weather(self, force_refresh: bool = False) -> Dict[str, Any]:
+    def get_weather(
+        self,
+        force_refresh: bool = False,
+        *,
+        latitude: Optional[float] = None,
+        longitude: Optional[float] = None,
+        city_name: Optional[str] = None,
+        timezone: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if (latitude is None) != (longitude is None):
+            raise ValueError("Se necesitan latitud y longitud.")
+
+        location_latitude = self.latitude if latitude is None else float(latitude)
+        location_longitude = self.longitude if longitude is None else float(longitude)
+        if not -90 <= location_latitude <= 90 or not -180 <= location_longitude <= 180:
+            raise ValueError("Las coordenadas están fuera de rango.")
+
+        location_name = (city_name or self.city_name).strip()
+        if not location_name or len(location_name) > 120:
+            raise ValueError("El nombre de la localidad no es válido.")
+        location_timezone = timezone or (
+            self.timezone if latitude is None else "auto"
+        )
+        cache_key = (
+            location_latitude,
+            location_longitude,
+            location_name,
+            location_timezone,
+        )
         now = datetime.datetime.now()
         with self._lock:
+            cached_data = self._cached_data.get(cache_key)
+            last_fetch = self._last_fetch.get(cache_key)
             if (
                 not force_refresh
-                and self._cached_data is not None
-                and self._last_fetch is not None
-                and (now - self._last_fetch).total_seconds() < CACHE_DURATION_SECONDS
+                and cached_data is not None
+                and last_fetch is not None
+                and (now - last_fetch).total_seconds() < CACHE_DURATION_SECONDS
             ):
-                return self._cached_data
+                return cached_data
 
         try:
-            fresh = self._fetch_from_open_meteo(now)
+            fresh = self._fetch_from_open_meteo(
+                now,
+                latitude=location_latitude,
+                longitude=location_longitude,
+                city_name=location_name,
+                timezone=location_timezone,
+            )
             with self._lock:
-                self._cached_data = fresh
-                self._last_fetch = now
+                self._cached_data[cache_key] = fresh
+                self._last_fetch[cache_key] = now
+                while len(self._cached_data) > MAX_CACHED_LOCATIONS:
+                    oldest_key = next(iter(self._cached_data))
+                    self._cached_data.pop(oldest_key)
+                    self._last_fetch.pop(oldest_key, None)
             return fresh
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, ValueError) as exc:
             logger.warning("Error consultando Open-Meteo: %s", exc)
             with self._lock:
-                if self._cached_data is not None:
-                    stale = dict(self._cached_data)
+                cached_data = self._cached_data.get(cache_key)
+                if cached_data is not None:
+                    stale = dict(cached_data)
                     stale["is_stale"] = True
                     return stale
-            return self._fallback_data(now)
+            return self._fallback_data(now, location_name)
 
-    def _fetch_from_open_meteo(self, now: datetime.datetime) -> Dict[str, Any]:
+    def search_locations(self, query: str) -> List[Dict[str, Any]]:
         params = {
-            "latitude": self.latitude,
-            "longitude": self.longitude,
+            "name": query,
+            "count": 10,
+            "language": "es",
+            "format": "json",
+        }
+        url = f"https://geocoding-api.open-meteo.com/v1/search?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "RTiempo/1.0 (Raspberry Pi home weather PWA)"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+
+        locations: List[Dict[str, Any]] = []
+        for item in raw.get("results") or []:
+            name = str(item.get("name") or "").strip()
+            try:
+                latitude = float(item["latitude"])
+                longitude = float(item["longitude"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if (
+                not name
+                or not -90 <= latitude <= 90
+                or not -180 <= longitude <= 180
+            ):
+                continue
+
+            admin1 = str(item.get("admin1") or "").strip()
+            country = str(item.get("country") or "").strip()
+            display_parts = [name]
+            if admin1 and admin1.casefold() != name.casefold():
+                display_parts.append(admin1)
+            if country:
+                display_parts.append(country)
+
+            locations.append({
+                "id": str(item.get("id") or f"{latitude:.5f},{longitude:.5f}"),
+                "name": name,
+                "admin1": admin1,
+                "country": country,
+                "display_name": ", ".join(display_parts),
+                "latitude": latitude,
+                "longitude": longitude,
+            })
+        return locations
+
+    def _fetch_from_open_meteo(
+        self,
+        now: datetime.datetime,
+        *,
+        latitude: Optional[float] = None,
+        longitude: Optional[float] = None,
+        city_name: Optional[str] = None,
+        timezone: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        params = {
+            "latitude": self.latitude if latitude is None else latitude,
+            "longitude": self.longitude if longitude is None else longitude,
             "current": (
                 "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,"
                 "precipitation,weather_code,wind_speed_10m,wind_direction_10m"
@@ -218,7 +317,7 @@ class WeatherService:
                 "precipitation_probability_max,precipitation_sum,"
                 "wind_speed_10m_max,uv_index_max,sunrise,sunset"
             ),
-            "timezone": self.timezone,
+            "timezone": timezone or self.timezone,
             "forecast_days": self.forecast_days,
         }
         url = f"https://api.open-meteo.com/v1/forecast?{urllib.parse.urlencode(params)}"
@@ -362,7 +461,7 @@ class WeatherService:
             week_max = today["temp_max"]
 
         return {
-            "city_name": self.city_name,
+            "city_name": city_name or self.city_name,
             "temp": temp,
             "apparent_temp": apparent_temp,
             "temp_min": today["temp_min"],
@@ -392,9 +491,13 @@ class WeatherService:
             "daily": daily_items,
         }
 
-    def _fallback_data(self, now: datetime.datetime) -> Dict[str, Any]:
+    def _fallback_data(
+        self,
+        now: datetime.datetime,
+        city_name: Optional[str] = None,
+    ) -> Dict[str, Any]:
         return {
-            "city_name": self.city_name,
+            "city_name": city_name or self.city_name,
             "temp": 0,
             "apparent_temp": 0,
             "temp_min": 0,

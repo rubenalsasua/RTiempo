@@ -67,6 +67,12 @@ body > * {
     transform: translate3d(0, 0, 0);
 }
 
+button:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--color-acento-2);
+    outline-offset: 3px;
+}
+
 /* ── Inputs globales (anti-zoom iOS + tema coherente con transparencias) ── */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,

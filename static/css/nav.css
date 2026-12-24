@@ -153,12 +153,12 @@
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    padding: 8px 20px;
+    padding: 8px 12px;
     border-radius: 28px;
     transition: all 0.25s ease;
     position: relative;
     color: var(--color-texto);
-    min-width: 108px;
+    min-width: 96px;
     width: auto;
     border: none;
     background: transparent;

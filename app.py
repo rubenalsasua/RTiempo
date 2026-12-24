@@ -1,6 +1,8 @@
+import math
 import os
+import urllib.error
 
-from flask import Flask, jsonify, render_template, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from services.weather_service import weather_service
 
@@ -15,12 +17,61 @@ def index():
 
 @app.route("/api/weather")
 def api_weather():
-    return jsonify(weather_service.get_weather())
+    return _weather_response(force_refresh=False)
 
 
 @app.route("/api/weather/refresh", methods=["POST"])
 def api_weather_refresh():
-    return jsonify(weather_service.get_weather(force_refresh=True))
+    return _weather_response(force_refresh=True)
+
+
+def _weather_response(force_refresh):
+    latitude = request.args.get("latitude")
+    longitude = request.args.get("longitude")
+    city_name = request.args.get("city")
+
+    if latitude is None and longitude is None and city_name is None:
+        return jsonify(weather_service.get_weather(force_refresh=force_refresh))
+    if latitude is None or longitude is None or city_name is None:
+        return jsonify({"error": "Indica localidad, latitud y longitud."}), 400
+
+    try:
+        latitude_value = float(latitude)
+        longitude_value = float(longitude)
+    except ValueError:
+        return jsonify({"error": "Las coordenadas no son válidas."}), 400
+    if (
+        not math.isfinite(latitude_value)
+        or not math.isfinite(longitude_value)
+        or not -90 <= latitude_value <= 90
+        or not -180 <= longitude_value <= 180
+        or not city_name.strip()
+        or len(city_name.strip()) > 120
+    ):
+        return jsonify({"error": "La localidad o las coordenadas no son válidas."}), 400
+
+    return jsonify(weather_service.get_weather(
+        force_refresh=force_refresh,
+        latitude=latitude_value,
+        longitude=longitude_value,
+        city_name=city_name.strip(),
+        timezone="auto",
+    ))
+
+
+@app.route("/api/locations/search")
+def api_location_search():
+    query = request.args.get("q", "").strip()
+    if not 2 <= len(query) <= 80:
+        return jsonify({"error": "Escribe entre 2 y 80 caracteres para buscar."}), 400
+
+    try:
+        locations = weather_service.search_locations(query)
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        app.logger.warning("No se pudieron buscar localidades en Open-Meteo: %s", exc)
+        return jsonify({"error": "No se pudieron buscar localidades. Inténtalo de nuevo."}), 502
+
+    return jsonify({"results": locations})
 
 
 @app.route("/manifest.json")
